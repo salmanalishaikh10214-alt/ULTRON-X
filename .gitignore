@@ -4,3 +4,6 @@ __pycache__/
 *.pyc
 data/*
 !data/.gitkeep
+android/.gradle/
+android/build/
+android/app/build/
