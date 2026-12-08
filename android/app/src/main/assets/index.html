@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ULTRON AI</title>
+<style>
+body {
+  margin: 0;
+  background: #080d18;
+  color: white;
+  font-family: Arial;
+}
+header {
+  background: #111c30;
+  padding: 20px;
+  text-align: center;
+  color: #00e5ff;
+  font-size: 25px;
+  font-weight: bold;
+}
+#chat {
+  padding: 15px;
+  height: 70vh;
+  overflow-y: auto;
+}
+.msg {
+  padding: 12px;
+  margin: 10px 0;
+  border-radius: 12px;
+  background: #17243a;
+}
+.user {
+  background: #064b59;
+  text-align: right;
+}
+footer {
+  position: fixed;
+  bottom: 0;
+  width: 100%;
+  display: flex;
+  background: #111c30;
+}
+input {
+  flex: 1;
+  padding: 16px;
+  background: #17243a;
+  color: white;
+  border: none;
+}
+button {
+  background: #00bcd4;
+  border: none;
+  padding: 15px;
+  font-weight: bold;
+}
+</style>
+</head>
+<body>
+<header>⚡ ULTRON AI</header>
+<div id="chat">
+<div class="msg">ULTRON: Hello! Main taiyar hoon.</div>
+</div>
+<footer>
+<input id="message" placeholder="ULTRON se baat karein...">
+<button onclick="send()">SEND</button>
+</footer>
+<script>
+function send() {
+ let input = document.getElementById("message");
+ let text = input.value.trim();
+ if (!text) return;
+ let chat = document.getElementById("chat");
+ chat.innerHTML += '<div class="msg user"></div>';
+ chat.lastElementChild.textContent = "You: " + text;
+ input.value = "";
+ chat.scrollTop = chat.scrollHeight;
+}
+</script>
+</body>
+</html>
