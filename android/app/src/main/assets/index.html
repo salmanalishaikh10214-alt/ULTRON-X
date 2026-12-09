@@ -1,245 +1,149 @@
-
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#020916">
 <title>ULTRON AI</title>
-
 <style>
-* { box-sizing: border-box; }
-
-body {
-  margin: 0;
-  background: #050b18;
-  color: white;
-  font-family: Arial, sans-serif;
+:root{--cyan:#00dfff;--blue:#087cff;--panel:rgba(3,20,42,.92);--line:rgba(0,210,255,.8);--green:#00ff9d}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 50% 35%,#0b3152 0%,#041326 48%,#010611 100%);color:#eafaff;font-family:Arial,sans-serif;min-height:100vh;overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;background-image:linear-gradient(rgba(0,180,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(0,180,255,.035) 1px,transparent 1px);background-size:28px 28px;mask-image:linear-gradient(to bottom,black,transparent)}
+header{position:relative;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line);background:linear-gradient(90deg,#031326,#082b49,#031326);box-shadow:0 0 22px #007eb855}
+.brand{font-size:clamp(22px,5vw,38px);font-weight:900;letter-spacing:4px;color:#dffaff;text-shadow:0 0 8px var(--cyan),0 0 22px #008cff}
+.brand small{display:block;font-size:10px;letter-spacing:2px;color:#7cecff;text-align:center;margin-top:3px}
+.online{font-size:12px;color:var(--green);white-space:nowrap}
+main{max-width:1250px;margin:auto;padding:12px;display:grid;grid-template-columns:190px minmax(0,1fr) 190px;gap:12px}
+.panel{background:linear-gradient(145deg,rgba(5,35,61,.95),rgba(2,13,29,.96));border:1px solid var(--line);box-shadow:0 0 12px #00aaff44,inset 0 0 12px #0077aa22;border-radius:14px;padding:10px}
+.nav{display:flex;flex-direction:column;gap:10px}
+.nav button{min-height:66px;text-align:left;color:#eafaff;background:linear-gradient(100deg,#062743,#04172b);border:1px solid #00bfe9;border-radius:10px;padding:10px;font-size:14px;box-shadow:0 0 10px #00aaff33}
+.nav button b{display:block;color:var(--cyan);font-size:15px;margin-bottom:4px}
+.center{min-width:0;display:flex;flex-direction:column;gap:10px}
+.stage{position:relative;min-height:390px;overflow:hidden;border:1px solid var(--line);border-radius:16px;background:radial-gradient(ellipse at 50% 55%,#0b4771 0%,#061a30 52%,#020a16 100%);box-shadow:0 0 22px #008cff55}
+.avatar{position:absolute;left:4%;bottom:0;width:55%;height:96%;object-fit:contain;object-position:bottom center;filter:drop-shadow(0 0 16px #00bfff88)}
+.speech{position:absolute;left:8px;top:12px;z-index:2;background:#03172ce8;border:1px solid var(--cyan);border-radius:12px;padding:10px;font-size:13px;max-width:47%;box-shadow:0 0 14px #00cfff66}
+.earth-wrap{position:absolute;right:2%;top:14%;width:47%;height:67%;display:flex;align-items:center;justify-content:center}
+.earth{width:95%;height:85%;object-fit:contain;filter:drop-shadow(0 0 15px #00cfff);border-radius:50%;mix-blend-mode:screen}
+.orbit{position:absolute;width:115%;height:42%;border:2px solid #00dfffaa;border-radius:50%;transform:rotate(-19deg);box-shadow:0 0 12px #00cfff;animation:spin 13s linear infinite}
+.orbit.two{width:125%;height:56%;transform:rotate(30deg);border-color:#168aff99;animation-duration:19s;animation-direction:reverse}
+.sat{position:absolute;font-size:22px;filter:drop-shadow(0 0 7px #00dfff);animation:float 3s ease-in-out infinite}
+.s1{top:0;right:16%}.s2{bottom:6%;left:0;animation-delay:1s}.s3{top:18%;left:0;animation-delay:2s}
+@keyframes spin{to{transform:rotate(341deg)}}@keyframes float{50%{translate:0 -7px}}
+.micbar{display:flex;align-items:center;justify-content:center;gap:15px;padding:8px;border:1px solid var(--line);border-radius:13px;background:#03162a;box-shadow:0 0 14px #00aaff44}
+.mic{width:66px;height:66px;border-radius:50%;border:2px solid var(--cyan);background:#052f51;color:#fff;font-size:30px;box-shadow:0 0 18px #00cfff;cursor:pointer}
+.mic:active{transform:scale(.96)}
+.listening{font-weight:bold;color:var(--cyan);text-shadow:0 0 8px var(--cyan)}
+.right{display:flex;flex-direction:column;gap:10px}
+.panel h3{margin:2px 0 12px;color:var(--cyan);font-size:16px;letter-spacing:1px}
+.feature{font-size:13px;line-height:2;color:#e5faff}
+.feature span{color:var(--green);margin-right:7px}
+.system{font-size:13px;line-height:2;color:#d9f5ff}
+.chat{height:150px;overflow:auto;padding:10px;border:1px solid var(--line);border-radius:12px;background:#020d1cdd}
+.msg{padding:8px 10px;margin:7px 0;border-radius:10px;background:#0b2942;border:1px solid #126084;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.4}
+.msg.user{background:#06465a;text-align:right;border-color:#00cfff}
+.composer{display:flex;gap:7px}
+.composer input{min-width:0;flex:1;padding:13px;border-radius:24px;background:#03172a;color:white;border:1px solid var(--cyan);font-size:15px}
+button{cursor:pointer}
+.send{border:0;border-radius:22px;padding:0 18px;background:#00cfff;color:#00101c;font-weight:bold}
+footer{text-align:center;color:#59dfff;font-size:11px;padding:10px}
+@media(max-width:760px){
+ main{grid-template-columns:1fr;padding:8px;gap:8px}
+ .nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ .nav button{min-height:55px;font-size:12px;padding:8px}
+ .nav button b{font-size:13px}
+ .stage{min-height:360px}
+ .right{display:grid;grid-template-columns:1fr 1fr}
+ .panel{padding:9px}
+ .chat{height:135px}
 }
-
-header {
-  padding: 20px;
-  text-align: center;
-  color: #00e5ff;
-  font-size: 25px;
-  font-weight: bold;
-  border-bottom: 1px solid #123c52;
-  text-shadow: 0 0 12px #00e5ff;
-}
-
-.status {
-  text-align: center;
-  color: #00e5a0;
-  padding: 9px;
-  font-size: 12px;
-}
-
-#chat {
-  padding: 15px;
-  height: calc(100dvh - 165px);
-  overflow-y: auto;
-}
-
-.msg {
-  padding: 13px;
-  margin: 12px 0;
-  border-radius: 14px;
-  background: #14243a;
-  border: 1px solid #17435a;
-  line-height: 1.5;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-
-.user {
-  background: #064b59;
-  text-align: right;
-  border-color: #00bcd4;
-}
-
-footer {
-  position: fixed;
-  bottom: 0;
-  width: 100%;
-  display: flex;
-  padding: 10px;
-  gap: 7px;
-  background: #101c30;
-}
-
-input {
-  flex: 1;
-  min-width: 0;
-  padding: 12px;
-  border-radius: 10px;
-  background: #17243a;
-  color: white;
-  border: 1px solid #176078;
-  font-size: 15px;
-}
-
-button {
-  background: #00bcd4;
-  border: none;
-  border-radius: 10px;
-  padding: 10px 13px;
-  font-weight: bold;
-}
-
-#voiceBtn {
-  background: #00e5a0;
-}
-
-button:disabled {
-  opacity: .5;
-}
-
-body{
- background:#030914;
- background-image:radial-gradient(ellipse at 50% 15%,#103b58 0%,#061322 45%,#020711 100%);
-}
-header{
- position:relative;
- padding:24px 15px;
- color:#00eaff;
- letter-spacing:3px;
- text-shadow:0 0 15px #00dfff;
- border-bottom:1px solid #087b9b;
- background:linear-gradient(90deg,#041321,#0b2940,#041321);
-}
-header:after{
- content:"◈ NEURAL CONTROL SYSTEM ◈";
- display:block;
- margin-top:9px;
- font-size:10px;
- letter-spacing:3px;
- color:#70dfff;
-}
-.status{
- color:#00ffb3;
- text-shadow:0 0 8px #00ffb3;
- letter-spacing:2px;
-}
-#chat{
- background:radial-gradient(circle at 50% 0%,#0b2940aa,transparent 65%);
- border-top:1px solid #10445d;
-}
-.msg{
- background:linear-gradient(135deg,#102b40,#081a2c);
- border:1px solid #087b9b;
- box-shadow:0 0 12px #00364a66;
- border-radius:14px;
-}
-.user{
- background:linear-gradient(135deg,#07566a,#073044);
- border-color:#00dfff;
-}
-footer{
- background:#061321;
- border-top:1px solid #087b9b;
- box-shadow:0 0 18px #003c55;
-}
-input{
- background:#071a2b;
- border-color:#087b9b;
- color:#fff;
-}
-button{
- background:#00cde9;
- color:#00121b;
- box-shadow:0 0 10px #00cde966;
-}
-#voiceBtn{
- background:#00e5a0;
-}
+@media(max-width:390px){.stage{min-height:315px}.speech{font-size:11px}.right{grid-template-columns:1fr 1fr}.online{font-size:10px}}
 </style>
 </head>
-
 <body>
+<header>
+  <div><div class="brand">⚡ ULTRON ⚡<small>NEURAL INTELLIGENCE SYSTEM</small></div></div>
+  <div class="online">● SYSTEM ONLINE</div>
+</header>
+<main>
+  <nav class="nav">
+    <button onclick="voiceStart()"><b>🎙 Voice Chat</b>Talk to ULTRON</button>
+    <button onclick="quickAsk('Internet par search karne mein madad karo')"><b>◎ Internet Search</b>Search anything</button>
+    <button onclick="phoneInfo()"><b>▣ Phone Control</b>Android actions</button>
+    <button onclick="quickAsk('Settings options dikhao')"><b>⚙ Settings</b>Customize AI</button>
+    <button onclick="quickAsk('Meri saved memory ke baare mein batao')"><b>♧ Memory</b>Your data & ideas</button>
+  </nav>
 
-<header>⚡ ULTRON AI</header>
-<div class="status">● AI SYSTEM ONLINE</div>
+  <section class="center">
+    <div class="stage">
+      <div class="speech">Hello! Main hoon <b style="color:#00eaff">ULTRON AI</b>…<br>Aapka kya kehna hai?</div>
+      <img class="avatar" src="assets/ultron-avatar.jpg" alt="ULTRON AI avatar">
+      <div class="earth-wrap">
+        <img class="earth" src="assets/holographic-earth.jpg" alt="Holographic Earth">
+        <div class="orbit"></div><div class="orbit two"></div>
+        <span class="sat s1">🛰️</span><span class="sat s2">🛰️</span><span class="sat s3">🛰️</span>
+      </div>
+    </div>
+    <div class="micbar">
+      <span style="color:#00dfff;font-size:20px">〰〰</span>
+      <button class="mic" id="voiceBtn" onclick="voiceStart()">🎙</button>
+      <span class="listening" id="voiceStatus">TAP TO SPEAK</span>
+      <span style="color:#00dfff;font-size:20px">〰〰</span>
+    </div>
+    <div class="chat" id="chat">
+      <div class="msg">ULTRON: Hello! Main taiyar hoon. Mujhse kuch bhi poochho.</div>
+    </div>
+    <div class="composer">
+      <input id="message" placeholder="ULTRON se baat karein..." onkeydown="if(event.key==='Enter')send()">
+      <button class="send" id="sendBtn" onclick="send()">SEND ➤</button>
+    </div>
+  </section>
 
-<div id="chat">
-  <div class="msg">ULTRON: Hello! Main taiyar hoon. Mujhse kuch bhi poochho.</div>
-</div>
-
-<footer>
-  <button id="voiceBtn" onclick="listen()">🎤</button>
-
-  <input id="message"
-    placeholder="ULTRON se baat karein..."
-    onkeydown="if(event.key==='Enter') send()">
-
-  <button id="sendBtn" onclick="send()">SEND</button>
-</footer>
-
+  <aside class="right">
+    <div class="panel">
+      <h3>AI FEATURES</h3>
+      <div class="feature"><span>✔</span>Smart Assistant<br><span>✔</span>Voice Control<br><span>✔</span>Mobile Control*<br><span>✔</span>Web Search**<br><span>✔</span>Smart Memory<br><span>✔</span>Multi Language</div>
+    </div>
+    <div class="panel">
+      <h3>SYSTEM INFO</h3>
+      <div class="system">Device: Android<br>Mode: ULTRON AI<br>Voice: Hindi / English<br>Satellite display: Visual demo</div>
+    </div>
+    <div class="panel" style="grid-column:1/-1;text-align:center">
+      <h3>👑 SMART AI</h3><div class="feature">ALWAYS WITH YOU</div>
+    </div>
+  </aside>
+</main>
+<footer>* Phone actions depend on Android permissions and supported system APIs. **Web search requires a search integration in the backend.</footer>
 <script>
 const API_URL = "http://127.0.0.1:5000/chat";
-
-function listen() {
-  if (window.AndroidVoice) {
-    window.AndroidVoice.listen();
-  } else {
-    alert("Voice feature Android app mein chalega.");
-  }
+function setVoiceStatus(text){document.getElementById("voiceStatus").textContent=text;}
+function voiceStart(){
+  if(window.AndroidVoice){setVoiceStatus("LISTENING…");window.AndroidVoice.listen();}
+  else{setVoiceStatus("VOICE AVAILABLE IN ANDROID APP");alert("Voice feature Android app mein chalega.");}
 }
-
-window.onVoiceResult = function(text) {
-  document.getElementById("message").value = text;
-  send();
-};
-
-async function send() {
-  const input = document.getElementById("message");
-  const button = document.getElementById("sendBtn");
-  const chat = document.getElementById("chat");
-  const text = input.value.trim();
-
-  if (!text || button.disabled) return;
-
-  const userMsg = document.createElement("div");
-  userMsg.className = "msg user";
-  userMsg.textContent = "You: " + text;
-  chat.appendChild(userMsg);
-
-  input.value = "";
-  button.disabled = true;
-
-  const loading = document.createElement("div");
-  loading.className = "msg";
-  loading.textContent = "ULTRON: Soch rahi hoon...";
-  chat.appendChild(loading);
-  chat.scrollTop = chat.scrollHeight;
-
-  try {
-    const response = await fetch(API_URL, {
-      method: "POST",
-      headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({message: text})
-    });
-
-    const data = await response.json();
-
-    if (response.ok) {
-      loading.textContent = "ULTRON: " + data.reply;
-
-      if (window.AndroidVoice) {
-        window.AndroidVoice.speak(data.reply);
-      }
-    } else {
-      loading.textContent =
-        "ULTRON Error: " + (data.error || "Server error");
-    }
-
-  } catch (error) {
-    loading.textContent =
-      "ULTRON: Server se connection nahi ho raha.";
-  }
-
-  button.disabled = false;
-  chat.scrollTop = chat.scrollHeight;
-  input.focus();
+function phoneInfo(){
+  addMessage("ULTRON","Phone control ke liye Android permissions aur supported system APIs setup karne honge. Main bina permission ke system settings nahi badal sakti.");
+}
+window.onVoiceResult=function(text){setVoiceStatus("PROCESSING…");document.getElementById("message").value=text;send();};
+window.onVoiceError=function(){setVoiceStatus("TAP TO SPEAK");};
+function addMessage(who,text,cls=""){
+ const chat=document.getElementById("chat");const node=document.createElement("div");
+ node.className="msg "+cls;node.textContent=who+": "+text;chat.appendChild(node);chat.scrollTop=chat.scrollHeight;
+}
+function quickAsk(text){document.getElementById("message").value=text;send();}
+async function send(){
+ const input=document.getElementById("message"),button=document.getElementById("sendBtn"),text=input.value.trim();
+ if(!text||button.disabled)return;
+ addMessage("You",text,"user");input.value="";button.disabled=true;setVoiceStatus("THINKING…");
+ const loading=document.createElement("div");loading.className="msg";loading.textContent="ULTRON: Soch rahi hoon…";document.getElementById("chat").appendChild(loading);
+ try{
+  const response=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:text})});
+  const data=await response.json();
+  if(response.ok){loading.textContent="ULTRON: "+(data.reply||"Response empty");if(window.AndroidVoice)window.AndroidVoice.speak(data.reply||"");}
+  else{loading.textContent="ULTRON Error: "+(data.error||"Server error");}
+ }catch(error){loading.textContent="ULTRON: Server se connection nahi ho raha.";}
+ button.disabled=false;setVoiceStatus("TAP TO SPEAK");document.getElementById("chat").scrollTop=document.getElementById("chat").scrollHeight;input.focus();
 }
 </script>
-
 </body>
 </html>
