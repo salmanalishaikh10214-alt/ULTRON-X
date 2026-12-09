@@ -4,14 +4,17 @@
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ULTRON AI</title>
+
 <style>
 * { box-sizing: border-box; }
+
 body {
   margin: 0;
   background: #050b18;
   color: white;
   font-family: Arial, sans-serif;
 }
+
 header {
   padding: 20px;
   text-align: center;
@@ -21,17 +24,20 @@ header {
   border-bottom: 1px solid #123c52;
   text-shadow: 0 0 12px #00e5ff;
 }
+
 .status {
   text-align: center;
   color: #00e5a0;
   padding: 9px;
   font-size: 12px;
 }
+
 #chat {
   padding: 15px;
-  height: calc(100dvh - 155px);
+  height: calc(100dvh - 165px);
   overflow-y: auto;
 }
+
 .msg {
   padding: 13px;
   margin: 12px 0;
@@ -42,40 +48,52 @@ header {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+
 .user {
   background: #064b59;
   text-align: right;
   border-color: #00bcd4;
 }
+
 footer {
   position: fixed;
   bottom: 0;
   width: 100%;
   display: flex;
   padding: 10px;
-  gap: 8px;
+  gap: 7px;
   background: #101c30;
 }
+
 input {
   flex: 1;
   min-width: 0;
-  padding: 14px;
+  padding: 12px;
   border-radius: 10px;
   background: #17243a;
   color: white;
   border: 1px solid #176078;
-  font-size: 16px;
+  font-size: 15px;
 }
+
 button {
   background: #00bcd4;
   border: none;
   border-radius: 10px;
-  padding: 12px 17px;
+  padding: 10px 13px;
   font-weight: bold;
 }
-button:disabled { opacity: .5; }
+
+#voiceBtn {
+  background: #00e5a0;
+}
+
+button:disabled {
+  opacity: .5;
+}
 </style>
 </head>
+
 <body>
 
 <header>⚡ ULTRON AI</header>
@@ -86,13 +104,30 @@ button:disabled { opacity: .5; }
 </div>
 
 <footer>
-  <input id="message" placeholder="ULTRON se baat karein..."
-  onkeydown="if(event.key==='Enter') send()">
+  <button id="voiceBtn" onclick="listen()">🎤</button>
+
+  <input id="message"
+    placeholder="ULTRON se baat karein..."
+    onkeydown="if(event.key==='Enter') send()">
+
   <button id="sendBtn" onclick="send()">SEND</button>
 </footer>
 
 <script>
 const API_URL = "http://127.0.0.1:5000/chat";
+
+function listen() {
+  if (window.AndroidVoice) {
+    window.AndroidVoice.listen();
+  } else {
+    alert("Voice feature Android app mein chalega.");
+  }
+}
+
+window.onVoiceResult = function(text) {
+  document.getElementById("message").value = text;
+  send();
+};
 
 async function send() {
   const input = document.getElementById("message");
@@ -124,13 +159,21 @@ async function send() {
     });
 
     const data = await response.json();
-    loading.textContent = response.ok
-      ? "ULTRON: " + data.reply
-      : "ULTRON Error: " + (data.error || "Server error");
+
+    if (response.ok) {
+      loading.textContent = "ULTRON: " + data.reply;
+
+      if (window.AndroidVoice) {
+        window.AndroidVoice.speak(data.reply);
+      }
+    } else {
+      loading.textContent =
+        "ULTRON Error: " + (data.error || "Server error");
+    }
 
   } catch (error) {
     loading.textContent =
-      "ULTRON: Server se connection nahi ho raha. Flask server check karo.";
+      "ULTRON: Server se connection nahi ho raha.";
   }
 
   button.disabled = false;
@@ -141,4 +184,3 @@ async function send() {
 
 </body>
 </html>
-
