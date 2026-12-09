@@ -1,80 +1,144 @@
+
 <!DOCTYPE html>
 <html>
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ULTRON AI</title>
 <style>
+* { box-sizing: border-box; }
 body {
   margin: 0;
-  background: #080d18;
+  background: #050b18;
   color: white;
-  font-family: Arial;
+  font-family: Arial, sans-serif;
 }
 header {
-  background: #111c30;
   padding: 20px;
   text-align: center;
   color: #00e5ff;
   font-size: 25px;
   font-weight: bold;
+  border-bottom: 1px solid #123c52;
+  text-shadow: 0 0 12px #00e5ff;
+}
+.status {
+  text-align: center;
+  color: #00e5a0;
+  padding: 9px;
+  font-size: 12px;
 }
 #chat {
   padding: 15px;
-  height: 70vh;
+  height: calc(100dvh - 155px);
   overflow-y: auto;
 }
 .msg {
-  padding: 12px;
-  margin: 10px 0;
-  border-radius: 12px;
-  background: #17243a;
+  padding: 13px;
+  margin: 12px 0;
+  border-radius: 14px;
+  background: #14243a;
+  border: 1px solid #17435a;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 .user {
   background: #064b59;
   text-align: right;
+  border-color: #00bcd4;
 }
 footer {
   position: fixed;
   bottom: 0;
   width: 100%;
   display: flex;
-  background: #111c30;
+  padding: 10px;
+  gap: 8px;
+  background: #101c30;
 }
 input {
   flex: 1;
-  padding: 16px;
+  min-width: 0;
+  padding: 14px;
+  border-radius: 10px;
   background: #17243a;
   color: white;
-  border: none;
+  border: 1px solid #176078;
+  font-size: 16px;
 }
 button {
   background: #00bcd4;
   border: none;
-  padding: 15px;
+  border-radius: 10px;
+  padding: 12px 17px;
   font-weight: bold;
 }
+button:disabled { opacity: .5; }
 </style>
 </head>
 <body>
+
 <header>⚡ ULTRON AI</header>
+<div class="status">● AI SYSTEM ONLINE</div>
+
 <div id="chat">
-<div class="msg">ULTRON: Hello! Main taiyar hoon.</div>
+  <div class="msg">ULTRON: Hello! Main taiyar hoon. Mujhse kuch bhi poochho.</div>
 </div>
+
 <footer>
-<input id="message" placeholder="ULTRON se baat karein...">
-<button onclick="send()">SEND</button>
+  <input id="message" placeholder="ULTRON se baat karein..."
+  onkeydown="if(event.key==='Enter') send()">
+  <button id="sendBtn" onclick="send()">SEND</button>
 </footer>
+
 <script>
-function send() {
- let input = document.getElementById("message");
- let text = input.value.trim();
- if (!text) return;
- let chat = document.getElementById("chat");
- chat.innerHTML += '<div class="msg user"></div>';
- chat.lastElementChild.textContent = "You: " + text;
- input.value = "";
- chat.scrollTop = chat.scrollHeight;
+const API_URL = "http://127.0.0.1:5000/chat";
+
+async function send() {
+  const input = document.getElementById("message");
+  const button = document.getElementById("sendBtn");
+  const chat = document.getElementById("chat");
+  const text = input.value.trim();
+
+  if (!text || button.disabled) return;
+
+  const userMsg = document.createElement("div");
+  userMsg.className = "msg user";
+  userMsg.textContent = "You: " + text;
+  chat.appendChild(userMsg);
+
+  input.value = "";
+  button.disabled = true;
+
+  const loading = document.createElement("div");
+  loading.className = "msg";
+  loading.textContent = "ULTRON: Soch rahi hoon...";
+  chat.appendChild(loading);
+  chat.scrollTop = chat.scrollHeight;
+
+  try {
+    const response = await fetch(API_URL, {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({message: text})
+    });
+
+    const data = await response.json();
+    loading.textContent = response.ok
+      ? "ULTRON: " + data.reply
+      : "ULTRON Error: " + (data.error || "Server error");
+
+  } catch (error) {
+    loading.textContent =
+      "ULTRON: Server se connection nahi ho raha. Flask server check karo.";
+  }
+
+  button.disabled = false;
+  chat.scrollTop = chat.scrollHeight;
+  input.focus();
 }
 </script>
+
 </body>
 </html>
+
