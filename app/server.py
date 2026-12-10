@@ -8,6 +8,7 @@ import json
 BASE_DIR = os.path.expanduser("~/ULTRON")
 MEMORY_FILE = os.path.join(BASE_DIR, "data/memory.json")
 PERSONALITY_FILE = os.path.join(BASE_DIR, "app/personality.txt")
+PROFILE_FILE = os.path.join(BASE_DIR, "data/user_profile.json")
 
 load_dotenv(os.path.join(BASE_DIR, ".env"))
 
@@ -32,6 +33,13 @@ def load_personality():
     except Exception:
         return "Tum ULTRON ho. Tumhare creator Salman hain. Hindi mein baat karo."
 
+def load_profile():
+    try:
+        with open(PROFILE_FILE, "r", encoding="utf-8") as f:
+            return json.load(f)
+    except Exception:
+        return {}
+
 def load_memory():
     try:
         with open(MEMORY_FILE, "r", encoding="utf-8") as f:
@@ -42,7 +50,7 @@ def load_memory():
 def save_memory(memory):
     os.makedirs(os.path.dirname(MEMORY_FILE), exist_ok=True)
     with open(MEMORY_FILE, "w", encoding="utf-8") as f:
-        json.dump(memory[-20:], f, ensure_ascii=False, indent=2)
+        json.dump(memory, f, ensure_ascii=False, indent=2)
 
 @app.route("/", methods=["GET"])
 def home():
@@ -83,9 +91,13 @@ def chat():
             return jsonify({"reply": "Salman, memory clear ho gayi."})
 
         personality = load_personality()
+        profile = load_profile()
 
         prompt = f"""
 {personality}
+
+IMPORTANT USER PROFILE:
+{json.dumps(profile, ensure_ascii=False)}
 
 CURRENT MODE: {mode}
 MODE INSTRUCTIONS: {modes[mode]}
