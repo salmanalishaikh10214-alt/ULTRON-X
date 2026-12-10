@@ -58,6 +58,106 @@ footer{text-align:center;color:#59dfff;font-size:11px;padding:10px}
  .chat{height:135px}
 }
 @media(max-width:390px){.stage{min-height:315px}.speech{font-size:11px}.right{grid-template-columns:1fr 1fr}.online{font-size:10px}}
+
+/* ULTRON MOBILE FIT */
+html{min-height:100%;background:#010611}
+body{min-height:100vh;min-height:100dvh;overflow-x:hidden}
+main{width:min(100%,1250px);grid-template-columns:180px minmax(0,1fr) 180px}
+.center,.right,.panel,.stage{min-width:0}
+
+@media(max-width:760px){
+  main{width:100%;grid-template-columns:minmax(0,1fr);padding:8px;gap:9px}
+  .nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+  .nav button{min-width:0;min-height:52px;padding:8px;font-size:12px}
+  .stage{height:clamp(280px,55vw,390px);min-height:280px}
+  .avatar{left:0;width:54%;height:92%}
+  .speech{left:8px;top:8px;max-width:48%;font-size:12px}
+  .earth-wrap{right:0;top:17%;width:49%;height:65%}
+  .micbar{gap:9px;padding:8px}
+  .mic{width:58px;height:58px;flex:0 0 58px}
+  .chat{height:clamp(120px,22vh,190px)}
+  .right{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .right>.panel{min-width:0}
+  .right>.panel:last-child{grid-column:1/-1}
+  footer{padding:10px 14px;line-height:1.5}
+}
+@media(max-width:390px){
+  header{padding:10px 12px}
+  .brand{font-size:22px;letter-spacing:2px}
+  .brand small{font-size:8px;letter-spacing:1px}
+  .online{font-size:9px}
+  main{padding:7px}
+  .stage{height:300px;min-height:300px}
+  .avatar{width:55%;height:88%}
+  .speech{max-width:52%;font-size:10px;padding:8px}
+  .earth-wrap{width:48%;height:62%;top:20%}
+  .sat{font-size:17px}
+  .right{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .panel{padding:8px}
+  .panel h3{font-size:13px}
+  .feature,.system{font-size:11px;line-height:1.8}
+  .composer input{padding:11px;font-size:14px}
+  .send{padding:0 12px;font-size:12px}
+}
+@media(min-width:761px){
+  main{align-items:start}
+  .center{min-width:0}
+  .stage{min-height:clamp(390px,45vw,560px)}
+}
+
+
+/* ULTRON LIVE ANIMATION */
+.avatar {
+  transform-origin: center bottom;
+  animation: avatarIdle 4s ease-in-out infinite;
+  transition: filter .3s;
+}
+@keyframes avatarIdle {
+  0%,100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-9px) scale(1.015); }
+}
+.earth {
+  animation: earthRotate 18s ease-in-out infinite;
+}
+@keyframes earthRotate {
+  0%,100% { transform: perspective(500px) rotateY(-12deg) scaleX(.96); }
+  50% { transform: perspective(500px) rotateY(12deg) scaleX(1); }
+}
+.s1 { animation: satelliteOne 5s linear infinite; }
+.s2 { animation: satelliteTwo 7s linear infinite; }
+.s3 { animation: satelliteThree 6s linear infinite; }
+@keyframes satelliteOne {
+  50% { transform: translate(-32px,22px) rotate(25deg); }
+}
+@keyframes satelliteTwo {
+  50% { transform: translate(28px,-25px) rotate(-25deg); }
+}
+@keyframes satelliteThree {
+  50% { transform: translate(24px,20px) rotate(30deg); }
+}
+.stage.listening .avatar {
+  filter: drop-shadow(0 0 24px #00eaff);
+  animation: listeningPulse 1s ease-in-out infinite;
+}
+.stage.speaking .avatar {
+  filter: drop-shadow(0 0 28px #00eaff);
+  animation: speakingPulse .35s ease-in-out infinite alternate;
+}
+@keyframes listeningPulse {
+  50% { transform: translateY(-5px) scale(1.025); }
+}
+@keyframes speakingPulse {
+  from { transform: translateY(0) scale(1); }
+  to { transform: translateY(-5px) scale(1.025); }
+}
+.micbar.active {
+  box-shadow: 0 0 25px #00eaff;
+  animation: micPulse .8s infinite alternate;
+}
+@keyframes micPulse {
+  to { border-color:#fff; box-shadow:0 0 28px #00eaff; }
+}
+
 </style>
 </head>
 <body>
@@ -116,16 +216,28 @@ footer{text-align:center;color:#59dfff;font-size:11px;padding:10px}
 <footer>* Phone actions depend on Android permissions and supported system APIs. **Web search requires a search integration in the backend.</footer>
 <script>
 const API_URL = "http://127.0.0.1:5000/chat";
-function setVoiceStatus(text){document.getElementById("voiceStatus").textContent=text;}
+function setVoiceStatus(text){
+ document.getElementById("voiceStatus").textContent=text;
+}
+function setStageMode(mode){
+ const stage=document.querySelector(".stage");
+ const bar=document.querySelector(".micbar");
+ stage.classList.remove("listening","speaking");
+ bar.classList.remove("active");
+ if(mode==="listening"||mode==="speaking"){
+  stage.classList.add(mode);
+  bar.classList.add("active");
+ }
+}
 function voiceStart(){
-  if(window.AndroidVoice){setVoiceStatus("LISTENING…");window.AndroidVoice.listen();}
+  if(window.AndroidVoice){setVoiceStatus("LISTENING…");setStageMode("listening");window.AndroidVoice.listen();}
   else{setVoiceStatus("VOICE AVAILABLE IN ANDROID APP");alert("Voice feature Android app mein chalega.");}
 }
 function phoneInfo(){
   addMessage("ULTRON","Phone control ke liye Android permissions aur supported system APIs setup karne honge. Main bina permission ke system settings nahi badal sakti.");
 }
-window.onVoiceResult=function(text){setVoiceStatus("PROCESSING…");document.getElementById("message").value=text;send();};
-window.onVoiceError=function(){setVoiceStatus("TAP TO SPEAK");};
+window.onVoiceResult=function(text){setStageMode("");setVoiceStatus("PROCESSING…");document.getElementById("message").value=text;send();};
+window.onVoiceError=function(){setStageMode("");setVoiceStatus("TAP TO SPEAK");};
 function addMessage(who,text,cls=""){
  const chat=document.getElementById("chat");const node=document.createElement("div");
  node.className="msg "+cls;node.textContent=who+": "+text;chat.appendChild(node);chat.scrollTop=chat.scrollHeight;
@@ -139,7 +251,16 @@ async function send(){
  try{
   const response=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:text})});
   const data=await response.json();
-  if(response.ok){loading.textContent="ULTRON: "+(data.reply||"Response empty");if(window.AndroidVoice)window.AndroidVoice.speak(data.reply||"");}
+  if(response.ok){
+   const reply=data.reply||"Response empty";
+   loading.textContent="ULTRON: "+reply;
+   if(window.AndroidVoice){
+     setStageMode("speaking");
+     window.AndroidVoice.speak(reply);
+     const duration=Math.min(30000,Math.max(2500,reply.length*90));
+     setTimeout(()=>setStageMode(""),duration);
+   }
+  }
   else{loading.textContent="ULTRON Error: "+(data.error||"Server error");}
  }catch(error){loading.textContent="ULTRON: Server se connection nahi ho raha.";}
  button.disabled=false;setVoiceStatus("TAP TO SPEAK");document.getElementById("chat").scrollTop=document.getElementById("chat").scrollHeight;input.focus();
